@@ -18,6 +18,7 @@ const INVENTORY = [
   ["POST", "/sync/app-events"],
   ["PUT", "/me/bookmarks"],
   ["POST", "/me/speciality"],
+  ["GET", "/me"],
   ["DELETE", "/me"],
   ["POST", "/qna/:id/report"],
   ["GET", "/legal/privacy"],

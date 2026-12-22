@@ -3,6 +3,15 @@ const { requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
+// Session restore on web, where Google sign-in cannot run silently on reload.
+router.get("/me", requireAuth, (req, res) => {
+  const { id, email, name, photo_url, speciality_id, speciality_change_count } =
+    req.user;
+  res.json({
+    user: { id, email, name, photo_url, speciality_id, speciality_change_count },
+  });
+});
+
 // LWW merge on updated_at with tombstones (E7): an incoming row only lands
 // if it is strictly newer than what the server holds.
 router.put("/me/bookmarks", requireAuth, async (req, res, next) => {

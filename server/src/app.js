@@ -6,6 +6,7 @@ function createApp({
   verifyGoogleToken,
   secrets,
   now = () => new Date(),
+  webDir,
 } = {}) {
   const app = express();
   app.set("x-powered-by", false);
@@ -30,6 +31,18 @@ function createApp({
   app.use(require("./routes/me"));
   app.use(require("./routes/reports"));
   app.use(require("./routes/legal"));
+
+  // Web app build (diplomate-web only). Mounted after the API so it can never
+  // shadow a route. Heroku does not redirect to HTTPS, which the browser needs
+  // for Google sign-in and secure token storage.
+  if (webDir) {
+    app.use((req, res, next) =>
+      req.get("x-forwarded-proto") === "http"
+        ? res.redirect(301, `https://${req.get("host")}${req.originalUrl}`)
+        : next(),
+    );
+    app.use(express.static(webDir));
+  }
 
   // Terminal 404 for every non-inventory path.
   app.use((req, res) => res.status(404).json({ error: "not_found" }));

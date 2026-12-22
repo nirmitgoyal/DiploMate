@@ -24,7 +24,13 @@ Future<void> main() async {
     baseUrl: const String.fromEnvironment('API_BASE_URL'),
     tokenStore: const SecureTokenStore(),
   );
-  final db = AppDatabase(driftDatabase(name: 'diplomate'));
+  final db = AppDatabase(driftDatabase(
+    name: 'diplomate',
+    web: DriftWebOptions(
+      sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+      driftWorker: Uri.parse('drift_worker.js'),
+    ),
+  ));
 
   final container = ProviderContainer(overrides: [
     ...remoteOverrides(

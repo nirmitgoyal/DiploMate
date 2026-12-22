@@ -183,3 +183,26 @@ test("malformed bookmark element is skipped, does not wedge the batch", async ()
   const good = res.body.bookmarks.find((b) => b.content_id === "QN1");
   assert.ok(good, "well-formed row landed despite malformed sibling");
 });
+
+test("GET /me returns the signed-in user in the /auth/google shape", async () => {
+  await resetUserData();
+  const app = createApp({ pool, secrets: SECRETS });
+  const tok = await tokenFor("u1");
+
+  const res = await request(app)
+    .get("/me")
+    .set("Authorization", `Bearer ${tok}`);
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(res.body, {
+    user: {
+      id: "u1",
+      email: "x@y.z",
+      name: null,
+      photo_url: null,
+      speciality_id: null,
+      speciality_change_count: 0,
+    },
+  });
+
+  assert.strictEqual((await request(app).get("/me")).status, 401);
+});

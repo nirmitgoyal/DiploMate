@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_providers.dart';
@@ -64,6 +65,7 @@ List<Override> remoteOverrides({
           api: ref.watch(_apiClientProvider),
           google: ref.watch(_googleProvider),
           db: ref.watch(appDatabaseProvider),
+          restoreFromServer: kIsWeb,
         )),
     contentRepositoryProvider.overrideWith((ref) => RemoteContentRepository(
           api: ref.watch(_apiClientProvider),

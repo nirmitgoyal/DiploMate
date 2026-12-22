@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../db/app_db.dart';
@@ -15,11 +18,27 @@ abstract class GoogleSignInLike {
 
 class RealGoogleSignIn implements GoogleSignInLike {
   RealGoogleSignIn({required String serverClientId})
-      : _init = GoogleSignIn.instance.initialize(serverClientId: serverClientId);
+      : _init = kIsWeb
+            // Web takes the same id as its own client id, not a server one.
+            ? GoogleSignIn.instance.initialize(clientId: serverClientId)
+            : GoogleSignIn.instance.initialize(serverClientId: serverClientId) {
+    if (kIsWeb) {
+      GoogleSignIn.instance.authenticationEvents.listen((event) {
+        if (event is GoogleSignInAuthenticationEventSignIn) {
+          _webIdToken = event.user.authentication.idToken;
+        }
+      }, onError: (_) {}); // SignInScreen reports sign-in errors
+    }
+  }
   final Future<void> _init;
+
+  /// Web cannot start a sign-in from code: Google's rendered button does, and
+  /// the token arrives as an event before SignInScreen asks for it here.
+  String? _webIdToken;
 
   @override
   Future<String?> idToken({required bool silent}) async {
+    if (kIsWeb) return _webIdToken;
     await _init;
     final account = silent
         ? await GoogleSignIn.instance.attemptLightweightAuthentication()
@@ -29,6 +48,13 @@ class RealGoogleSignIn implements GoogleSignInLike {
 
   @override
   Future<void> signOut() async {
+    if (kIsWeb) {
+      // Not awaited: this never completes when Google's script is blocked, and
+      // the app session must still clear.
+      _webIdToken = null;
+      unawaited(GoogleSignIn.instance.signOut());
+      return;
+    }
     await _init;
     await GoogleSignIn.instance.signOut();
   }
@@ -45,10 +71,18 @@ class FakeGoogleSignIn implements GoogleSignInLike {
 }
 
 class RemoteAuthRepository implements AuthRepository {
-  RemoteAuthRepository({required this.api, required this.google, this.db});
+  RemoteAuthRepository({
+    required this.api,
+    required this.google,
+    this.db,
+    this.restoreFromServer = false,
+  });
   final ApiClient api;
   final GoogleSignInLike google;
   final AppDatabase? db;
+
+  /// Web: restore through GET /me, because Google cannot re-auth silently there.
+  final bool restoreFromServer;
 
   SessionUser _toUser(Map<String, dynamic> u) => SessionUser(
         id: u['id'] as String,
@@ -88,6 +122,7 @@ class RemoteAuthRepository implements AuthRepository {
   @override
   Future<SessionUser?> restoreSession() async {
     if (api.sessionJwt == null) return null;
+    if (restoreFromServer) return _restoreFromServer();
     try {
       // /manifest doubles as the whoami probe: authed + cheap.
       final res = await api.dio.get('/manifest');
@@ -111,6 +146,19 @@ class RemoteAuthRepository implements AuthRepository {
       // expired-offline (state 5): keep the JWT; caller stays signed-in
       // visually and sync retries later with backoff.
       rethrow;
+    }
+  }
+
+  Future<SessionUser?> _restoreFromServer() async {
+    try {
+      final res = await api.dio.get('/me');
+      final user = _toUser(res.data['user'] as Map<String, dynamic>);
+      await db?.bindStudyAccount(user.id);
+      return user;
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 401) rethrow;
+      await api.setSessionJwt(null);
+      return null;
     }
   }
 
