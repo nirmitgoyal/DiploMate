@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_providers.dart';
 import '../../data/repos/auth_repository.dart';
@@ -120,12 +121,44 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ),
               const SizedBox(height: DmSpace.md),
-              // plan 6: url_launcher wires these to /legal/terms + /legal/privacy
-              Text('Terms of Service · Privacy Policy',
-                  textAlign: TextAlign.center,
-                  style: DmType.meta.copyWith(color: dm.ink3)),
-              const SizedBox(height: DmSpace.lg),
+              const Wrap(
+                alignment: WrapAlignment.center,
+                spacing: DmSpace.lg,
+                children: [
+                  _LegalLink('Terms of Service', '/legal/terms'),
+                  _LegalLink('Privacy Policy', '/legal/privacy'),
+                ],
+              ),
+              const SizedBox(height: DmSpace.sm),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LegalLink extends StatelessWidget {
+  const _LegalLink(this.label, this.path);
+
+  final String label;
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    final dm = Theme.of(context).extension<DmTheme>()!.colors;
+    return Semantics(
+      link: true,
+      child: InkWell(
+        // API_BASE_URL is empty on web, where the API shares the page's origin.
+        onTap: () => launchUrl(Uri.base
+            .resolve('${const String.fromEnvironment('API_BASE_URL')}$path')),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(label, style: DmType.meta.copyWith(color: dm.tealInk)),
           ),
         ),
       ),

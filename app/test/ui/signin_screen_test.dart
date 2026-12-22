@@ -42,7 +42,11 @@ void main() {
     expect(find.text('Master DNB theory answers by recalling them, not rereading them.'),
         findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('Terms of Service · Privacy Policy'), findsOneWidget);
+    for (final label in ['Terms of Service', 'Privacy Policy']) {
+      final link = find.widgetWithText(InkWell, label);
+      expect(t.widget<InkWell>(link).onTap, isNotNull);
+      expect(t.getSize(link).height, greaterThanOrEqualTo(48));
+    }
     expect(find.byWidgetPredicate((w) => w is ButtonStyleButton), findsOneWidget,
         reason: 'D5: exactly one auth action');
   });
