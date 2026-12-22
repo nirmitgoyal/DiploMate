@@ -57,6 +57,18 @@ heroku pg:psql < sql/0003_users_events.sql
 
 Record the applied file numbers in the release notes.
 
+### Web app (`diplomate-web`)
+
+A second Heroku app runs this same server and also serves the Flutter web
+build. It shares the `diplomate-api` database. Commit first, then:
+
+```bash
+bash tools/deploy-web.sh
+```
+
+Its URL must be listed under "Authorized JavaScript origins" on the web OAuth
+client in Google Cloud Console, or Google sign-in fails.
+
 ## 4. Dyno tier
 
 **Basic ($7/mo, never sleeps) is RECOMMENDED for beta.** Content is served

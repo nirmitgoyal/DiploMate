@@ -109,4 +109,48 @@ void main() {
     expect(store.value, isNull);
     expect(google.signedOut, isTrue);
   });
+
+  group('restoreFromServer (web)', () {
+    Future<(RemoteAuthRepository, MemoryTokenStore)> repoWith(
+        ResponseBody Function(RequestOptions) handler) async {
+      final store = MemoryTokenStore()..value = 'jwt';
+      final api = ApiClient(baseUrl: 'https://api.test', tokenStore: store);
+      await api.init();
+      api.dio.httpClientAdapter = StubAdapter(handler);
+      return (
+        RemoteAuthRepository(
+            api: api, google: FakeGoogle(cancel: true), restoreFromServer: true),
+        store,
+      );
+    }
+
+    test('reload restores the user from GET /me without Google', () async {
+      final (repo, store) = await repoWith((o) {
+        expect(o.path, '/me');
+        return ResponseBody.fromString(
+            '{"user":{"id":"u1","email":"a@b.c","name":null,"photo_url":null,"speciality_id":"S1","speciality_change_count":1}}',
+            200,
+            headers: {'content-type': ['application/json']});
+      });
+      final user = await repo.restoreSession();
+      expect(user!.id, 'u1');
+      expect(user.specialityId, 'S1');
+      expect(store.value, 'jwt');
+    });
+
+    test('expired session or deleted account clears the token', () async {
+      final (repo, store) = await repoWith((o) => ResponseBody.fromString(
+          '{"error":"session_expired"}', 401,
+          headers: {'content-type': ['application/json']}));
+      expect(await repo.restoreSession(), isNull);
+      expect(store.value, isNull);
+    });
+
+    test('network failure keeps the token', () async {
+      final (repo, store) = await repoWith((o) =>
+          throw DioException.connectionError(requestOptions: o, reason: 'down'));
+      await expectLater(repo.restoreSession(), throwsA(isA<DioException>()));
+      expect(store.value, 'jwt');
+    });
+  });
 }

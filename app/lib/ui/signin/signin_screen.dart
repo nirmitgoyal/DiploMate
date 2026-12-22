@@ -1,9 +1,17 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../app_providers.dart';
 import '../../data/repos/auth_repository.dart';
 import '../../theme/tokens.dart';
+import 'google_button_stub.dart'
+    if (dart.library.js_interop) 'google_button_web.dart';
+
+const _useGoogleButton = kIsWeb && !bool.fromEnvironment('DEV_FAKE_AUTH');
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -15,6 +23,28 @@ class SignInScreen extends ConsumerStatefulWidget {
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   bool _inFlight = false;
   String? _error;
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _googleEvents;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_useGoogleButton) return;
+    _googleEvents = GoogleSignIn.instance.authenticationEvents.listen((event) {
+      if (event is GoogleSignInAuthenticationEventSignIn) _signIn();
+    }, onError: (Object e) {
+      if (e is GoogleSignInException &&
+          e.code == GoogleSignInExceptionCode.canceled) {
+        return;
+      }
+      setState(() => _error = 'Sign-in failed - try again.');
+    });
+  }
+
+  @override
+  void dispose() {
+    _googleEvents?.cancel();
+    super.dispose();
+  }
 
   Future<void> _signIn() async {
     setState(() {
@@ -67,25 +97,28 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       textAlign: TextAlign.center,
                       style: DmType.meta.copyWith(color: dm.examRed)),
                 ),
-              Semantics(
-                label: _inFlight ? 'Signing in' : null,
-                child: FilledButton(
-                  onPressed: _inFlight ? null : _signIn,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: dm.teal,
-                    minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(DmRadius.md)),
+              if (_useGoogleButton && !_inFlight)
+                Center(child: googleButton())
+              else
+                Semantics(
+                  label: _inFlight ? 'Signing in' : null,
+                  child: FilledButton(
+                    onPressed: _inFlight ? null : _signIn,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: dm.teal,
+                      minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(DmRadius.md)),
+                    ),
+                    child: _inFlight
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text('Continue with Google',
+                            style: DmType.bodyUi.copyWith(color: Colors.white)),
                   ),
-                  child: _inFlight
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text('Continue with Google',
-                          style: DmType.bodyUi.copyWith(color: Colors.white)),
                 ),
-              ),
               const SizedBox(height: DmSpace.md),
               // plan 6: url_launcher wires these to /legal/terms + /legal/privacy
               Text('Terms of Service · Privacy Policy',

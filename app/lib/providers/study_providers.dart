@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_providers.dart';
 import '../data/db/app_db.dart';
+import '../data/db/memory_executor_web.dart'
+    if (dart.library.ffi) '../data/db/memory_executor_native.dart';
 import '../data/repos/study_repository.dart';
 import '../domain/local_day.dart';
 import '../domain/models.dart';
@@ -17,7 +18,7 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 /// (AppDatabase(driftDatabase(name: 'diplomate'))). The in-memory default
 /// keeps widget tests and previews self-contained.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase(NativeDatabase.memory());
+  final db = AppDatabase(memoryExecutor());
   ref.onDispose(db.close);
   return db;
 });

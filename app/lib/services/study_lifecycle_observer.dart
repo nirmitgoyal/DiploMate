@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// One lifecycle hook for the study loop. Plan 6 registers it in main.dart:
@@ -12,6 +13,9 @@ class StudyLifecycleObserver extends WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) onResumed();
-    if (state == AppLifecycleState.paused) onPaused();
+    // Browsers never report `paused`; a backgrounded or closing tab is `hidden`.
+    const background =
+        kIsWeb ? AppLifecycleState.hidden : AppLifecycleState.paused;
+    if (state == background) onPaused();
   }
 }
