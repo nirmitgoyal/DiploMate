@@ -26,7 +26,7 @@ const verifyGoogleToken = process.env.DEV_FAKE_AUTH
         : realVerify(idToken)
   : realVerify;
 
-// Present only in the diplomate-web slug (tools/deploy-web.sh).
+// Added to the slug by tools/deploy-web.sh.
 const webDir = path.join(__dirname, "../../app/build/web");
 
 const app = createApp({

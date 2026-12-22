@@ -32,7 +32,7 @@ function createApp({
   app.use(require("./routes/reports"));
   app.use(require("./routes/legal"));
 
-  // Web app build (diplomate-web only). Mounted after the API so it can never
+  // Web app build. Mounted after the API so it can never
   // shadow a route. Heroku does not redirect to HTTPS, which the browser needs
   // for Google sign-in and secure token storage.
   if (webDir) {

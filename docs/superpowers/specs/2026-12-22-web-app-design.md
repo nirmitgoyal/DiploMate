@@ -2,6 +2,10 @@
 
 Approved by the founder on 2026-12-22.
 
+**Changed the same day:** the founder moved the web app onto the existing
+`diplomate-api` app instead of a separate `diplomate-web` app. Read
+`diplomate-web` below as `diplomate-api`.
+
 ## Goal
 
 Run the existing DiploMate app in a browser, hosted on a new Heroku app.

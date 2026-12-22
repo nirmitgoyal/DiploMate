@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds the Flutter web app and deploys HEAD plus the build to diplomate-web.
+# Deploys the API and the Flutter web app together: HEAD plus the web build.
 # The build goes into a throwaway commit, so it never lands on a branch here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-APP=diplomate-web
+APP=diplomate-api
 REMOTE="https://git.heroku.com/$APP.git"
 if [ -n "$(git status --porcelain app server package.json Procfile)" ]; then
   echo "Commit your app/server changes first: this deploys HEAD." >&2

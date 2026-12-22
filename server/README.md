@@ -57,17 +57,18 @@ heroku pg:psql < sql/0003_users_events.sql
 
 Record the applied file numbers in the release notes.
 
-### Web app (`diplomate-web`)
+### API and web app together
 
-A second Heroku app runs this same server and also serves the Flutter web
-build. It shares the `diplomate-api` database. Commit first, then:
+`diplomate-api` serves the API and the Flutter web app. After the first setup,
+deploy with this script instead of `git push heroku main`, which would leave out
+the web build. Commit first, then:
 
 ```bash
 bash tools/deploy-web.sh
 ```
 
-Its URL must be listed under "Authorized JavaScript origins" on the web OAuth
-client in Google Cloud Console, or Google sign-in fails.
+The app URL must be listed under "Authorized JavaScript origins" on the web
+OAuth client in Google Cloud Console, or Google sign-in fails on web.
 
 ## 4. Dyno tier
 
