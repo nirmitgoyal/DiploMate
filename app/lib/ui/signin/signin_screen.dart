@@ -69,6 +69,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final dm = Theme.of(context).extension<DmTheme>()!.colors;
+    final year = DateTime.now().year;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -88,6 +89,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Text('Master DNB theory answers by recalling them, not rereading them.',
                   textAlign: TextAlign.center,
                   style: DmType.bodyUi.copyWith(color: dm.ink2)),
+              const SizedBox(height: DmSpace.xs),
+              Text('Papers, questions and answers from the last 5 years (${year - 4}-$year).',
+                  textAlign: TextAlign.center,
+                  style: DmType.meta.copyWith(color: dm.ink2)),
               const SizedBox(height: DmSpace.xl2),
               const ExcludeSemantics(child: _Specimen()),
               const Spacer(flex: 3),

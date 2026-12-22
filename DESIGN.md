@@ -346,7 +346,9 @@ it with app-speak or motivational filler.
 Eight screens + one sheet. Reference `prototype/index.html`.
 
 1. **Sign-in** - wordmark → serif lede ("Master DNB theory answers by recalling
-   them, not rereading them") → **content specimen** (a cropped real model
+   them, not rereading them") → coverage line ("Papers, questions and answers
+   from the last 5 years (2022-2026).", years counted back from the current
+   year) → **content specimen** (a cropped real model
    answer with fade-out - the one visual proof of what you're buying; never ship
    sign-in without it) → "Continue with Google" (sole auth, D5) → utility line
    (sync note + Terms/Privacy). No splash, no carousel, no stock doctor photo.
@@ -589,3 +591,4 @@ The prototype is a fixed 344x720 frame; the app is not. One set of rules:
 | 2026-07-14 | Chapter question list restored (reverses 2026-07-06): chapter tap opens a question list (breadcrumb `Syllabus / <chapter>`) instead of dropping into Q1; question tap opens the Reader with crumb `<chapter> / Question N`; `chapter_opened` fires on list open; the Home resume slot opens the list too                                                                                                                                                                                                                                                           | Founder request - an examiner-style question index to browse/pick from beats auto-opening the first question; the "one fewer tap" saving wasn't worth losing the chapter overview                     |
 | 2026-07-14 | Reader moved inside the shell: bottom nav (Home · Syllabus · Account) visible on QnA pages; queue lights Home, chapter/browse light Syllabus; crumb header unchanged                                                                                                                                                                                                                                                                                                                                                                                               | Founder request - reverses the "Reader has no bottom nav" rule; navigation escape from the reading surface beats full-focus isolation                                                                 |
 | 2026-12-22 | Web only: Sign-in shows Google's own rendered button instead of the teal `Continue with Google` button. Screenshot blocking does not exist on web; the email watermark still applies. | Founder-approved. Google Identity Services does not allow a custom button on web. |
+| 2026-12-22 | Sign-in gains a coverage line under the lede: "Papers, questions and answers from the last 5 years (2022-2026)." The range rolls with the current year. | Founder request. |

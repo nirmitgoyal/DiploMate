@@ -41,6 +41,10 @@ void main() {
     expect(find.text('Written by Doctors. Solved for Success!'), findsOneWidget);
     expect(find.text('Master DNB theory answers by recalling them, not rereading them.'),
         findsOneWidget);
+    final year = DateTime.now().year;
+    expect(
+        find.text('Papers, questions and answers from the last 5 years (${year - 4}-$year).'),
+        findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
     for (final label in ['Terms of Service', 'Privacy Policy']) {
       final link = find.widgetWithText(InkWell, label);
